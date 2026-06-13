@@ -1,0 +1,856 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(VisitingCardApp());
+}
+
+class VisitingCardApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        backgroundColor: Colors.grey[200],
+        body: Center(
+          child: Card(
+            elevation: 6,
+            margin: EdgeInsets.all(20),
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+
+                  // Top Row: Company Name + Logo
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'ABC TECHNOLOGIES',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.business,
+                        size: 40,
+                      ),
+                    ],
+                  ),
+
+                  SizedBox(height: 10),
+
+                  // Employee Name
+                  Text(
+                    'Snehal Rathi',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  // Job Title
+                  Text(
+                    'Software Engineer',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+
+                  Divider(),
+
+                  // Contact Details
+                  Text('Phone: 9876543210'),
+                  Text('Email: snehal@abc.com'),
+                  Text('Fax: 020-123456'),
+                  Text('Website: www.abctech.com'),
+                  Text('Address: Pune, Maharashtra'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+----------2
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+/* ---------------- MAIN APP ---------------- */
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: SignUpPage(),
+    );
+  }
+}
+
+/* ---------------- SIGN UP PAGE ---------------- */
+
+class SignUpPage extends StatefulWidget {
+  @override
+  _SignUpPageState createState() => _SignUpPageState();
+}
+
+class _SignUpPageState extends State<SignUpPage> {
+  TextEditingController usernameController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
+
+  // Password validation function
+  bool isValidPassword(String password) {
+    if (password.length < 8) return false;
+
+    bool hasUpper = false;
+    bool hasLower = false;
+    bool hasDigit = false;
+    bool hasSpecial = false;
+
+    for (int i = 0; i < password.length; i++) {
+      String ch = password[i];
+
+      if (RegExp(r'[A-Z]').hasMatch(ch))
+        hasUpper = true;
+      else if (RegExp(r'[a-z]').hasMatch(ch))
+        hasLower = true;
+      else if (RegExp(r'[0-9]').hasMatch(ch))
+        hasDigit = true;
+      else
+        hasSpecial = true;
+    }
+
+    return hasUpper && hasLower && hasDigit && hasSpecial;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Sign Up")),
+      body: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          children: [
+            TextField(
+              controller: usernameController,
+              decoration: InputDecoration(labelText: "Username"),
+            ),
+            TextField(
+              controller: passwordController,
+              obscureText: true,
+              decoration: InputDecoration(labelText: "Password"),
+            ),
+            SizedBox(height: 20),
+            ElevatedButton(
+              child: Text("SIGN UP"),
+              onPressed: () {
+                String username = usernameController.text;
+                String password = passwordController.text;
+
+                if (isValidPassword(password)) {
+                  // Bundle equivalent in Flutter
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => LoginPage(
+                        username: username,
+                        password: password,
+                      ),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Password does not meet requirements"),
+                    ),
+                  );
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/* ---------------- LOGIN PAGE ---------------- */
+
+class LoginPage extends StatefulWidget {
+  final String username;
+  final String password;
+
+  LoginPage({required this.username, required this.password});
+
+  @override
+  _LoginPageState createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  TextEditingController loginUserController = TextEditingController();
+  TextEditingController loginPassController = TextEditingController();
+
+  int attempts = 2;
+  bool isDisabled = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Login")),
+      body: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          children: [
+            TextField(
+              controller: loginUserController,
+              decoration: InputDecoration(labelText: "Username"),
+            ),
+            TextField(
+              controller: loginPassController,
+              obscureText: true,
+              decoration: InputDecoration(labelText: "Password"),
+            ),
+            SizedBox(height: 20),
+            ElevatedButton(
+              child: Text("SIGN IN"),
+              onPressed: isDisabled
+                  ? null
+                  : () {
+                if (loginUserController.text == widget.username &&
+                    loginPassController.text == widget.password) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => SuccessPage(),
+                    ),
+                  );
+                } else {
+                  attempts--;
+
+                  if (attempts == 0) {
+                    setState(() {
+                      isDisabled = true;
+                    });
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("Failed Login Attempts"),
+                      ),
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                            "Login Failed. Attempts left: $attempts"),
+                      ),
+                    );
+                  }
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/* ---------------- SUCCESS PAGE ---------------- */
+
+class SuccessPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Success")),
+      body: Center(
+        child: Text(
+          "Successful Login",
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
+  }
+}
+
+----3
+import 'package:flutter/material.dart';
+import 'dart:async';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: CounterPage(),
+    );
+  }
+}
+
+class CounterPage extends StatefulWidget {
+  @override
+  _CounterPageState createState() => _CounterPageState();
+}
+
+class _CounterPageState extends State<CounterPage> {
+  int counter = 1;
+  Timer? timer;
+
+  void startCounter() {
+    timer = Timer.periodic(Duration(seconds: 1), (Timer t) {
+      setState(() {
+        counter++;
+      });
+    });
+  }
+
+  void stopCounter() {
+    timer?.cancel();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Counter App"),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+
+            Text(
+              "$counter",
+              style: TextStyle(fontSize: 40),
+            ),
+
+            SizedBox(height: 30),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+
+                ElevatedButton(
+                  onPressed: startCounter,
+                  child: Text("START"),
+                ),
+
+                SizedBox(width: 20),
+
+                ElevatedButton(
+                  onPressed: stopCounter,
+                  child: Text("STOP"),
+                ),
+
+              ],
+            )
+
+          ],
+        ),
+      ),
+    );
+  }
+}
+-------4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_tts: ^3.8.5
+
+import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: TextToSpeechPage(),
+    );
+  }
+}
+
+class TextToSpeechPage extends StatefulWidget {
+  @override
+  _TextToSpeechPageState createState() => _TextToSpeechPageState();
+}
+
+class _TextToSpeechPageState extends State<TextToSpeechPage> {
+
+  TextEditingController textController = TextEditingController();
+  FlutterTts flutterTts = FlutterTts();
+
+  void speakText() async {
+    String text = textController.text;
+
+    if (text.isNotEmpty) {
+      await flutterTts.speak(text);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Text To Speech App"),
+      ),
+
+      body: Padding(
+        padding: EdgeInsets.all(20),
+
+        child: Column(
+          children: [
+
+            TextField(
+              controller: textController,
+              decoration: InputDecoration(
+                labelText: "Enter Text",
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            SizedBox(height: 20),
+
+            ElevatedButton(
+              onPressed: speakText,
+              child: Text("Convert Text to Speech"),
+            )
+
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+---------7
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: LargestPage(),
+    );
+  }
+}
+
+class LargestPage extends StatefulWidget {
+  @override
+  _LargestPageState createState() => _LargestPageState();
+}
+
+class _LargestPageState extends State<LargestPage> {
+  final a = TextEditingController();
+  final b = TextEditingController();
+  final c = TextEditingController();
+  String result = "";
+
+  void findLargest() {
+    int x = int.parse(a.text);
+    int y = int.parse(b.text);
+    int z = int.parse(c.text);
+
+    int max = x > y ? (x > z ? x : z) : (y > z ? y : z);
+
+    setState(() => result = "Largest: $max");
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Largest Number")),
+      body: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextField(controller: a, decoration: InputDecoration(labelText: "Number 1")),
+            TextField(controller: b, decoration: InputDecoration(labelText: "Number 2")),
+            TextField(controller: c, decoration: InputDecoration(labelText: "Number 3")),
+            SizedBox(height: 15),
+            ElevatedButton(onPressed: findLargest, child: Text("Find")),
+            SizedBox(height: 15),
+            Text(result, style: TextStyle(fontSize: 18)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+------8
+
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: CounterPage(),
+    );
+  }
+}
+
+class CounterPage extends StatefulWidget {
+  @override
+  _CounterPageState createState() => _CounterPageState();
+}
+
+class _CounterPageState extends State<CounterPage> {
+  int counter = 0;
+
+  void increment() {
+    setState(() {
+      counter++;
+    });
+  }
+
+  void decrement() {
+    setState(() {
+      counter--;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Counter App")),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+
+            Text(
+              "Counter Value",
+              style: TextStyle(fontSize: 20),
+            ),
+
+            Text(
+              "$counter",
+              style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
+            ),
+
+            SizedBox(height: 20),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+
+                ElevatedButton(
+                  onPressed: increment,
+                  child: Text("Increase"),
+                ),
+
+                SizedBox(width: 20),
+
+                ElevatedButton(
+                  onPressed: decrement,
+                  child: Text("Decrease"),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+-------9
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: RegistrationPage(),
+    );
+  }
+}
+
+class RegistrationPage extends StatefulWidget {
+  @override
+  _RegistrationPageState createState() => _RegistrationPageState();
+}
+
+class _RegistrationPageState extends State<RegistrationPage> {
+
+  // Controllers for text fields
+  final nameController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  // Radio button value
+  String gender = "Male";
+
+  // Checkbox values
+  bool agreeTerms = false;
+  bool subscribe = false;
+
+  void submitForm() {
+    if (agreeTerms) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Registration Successful")),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Please agree to terms")),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("User Registration")),
+      body: Padding(
+        padding: EdgeInsets.all(20),
+        child: ListView(
+          children: [
+
+            // Name
+            TextField(
+              controller: nameController,
+              decoration: InputDecoration(
+                labelText: "Name",
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            SizedBox(height: 10),
+
+            // Email
+            TextField(
+              controller: emailController,
+              decoration: InputDecoration(
+                labelText: "Email",
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            SizedBox(height: 10),
+
+            // Password
+            TextField(
+              controller: passwordController,
+              obscureText: true,
+              decoration: InputDecoration(
+                labelText: "Password",
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            SizedBox(height: 20),
+
+            // Gender (Radio Buttons)
+            Text("Gender", style: TextStyle(fontSize: 16)),
+            RadioListTile(
+              title: Text("Male"),
+              value: "Male",
+              groupValue: gender,
+              onChanged: (value) {
+                setState(() {
+                  gender = value.toString();
+                });
+              },
+            ),
+            RadioListTile(
+              title: Text("Female"),
+              value: "Female",
+              groupValue: gender,
+              onChanged: (value) {
+                setState(() {
+                  gender = value.toString();
+                });
+              },
+            ),
+
+            // Checkboxes
+            CheckboxListTile(
+              title: Text("Agree to Terms & Conditions"),
+              value: agreeTerms,
+              onChanged: (value) {
+                setState(() {
+                  agreeTerms = value!;
+                });
+              },
+            ),
+
+            CheckboxListTile(
+              title: Text("Subscribe to Newsletter"),
+              value: subscribe,
+              onChanged: (value) {
+                setState(() {
+                  subscribe = value!;
+                });
+              },
+            ),
+
+            SizedBox(height: 20),
+
+            // Submit Button
+            ElevatedButton(
+              onPressed: submitForm,
+              child: Text("Submit"),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+----------------10
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: CalculatorPage(),
+    );
+  }
+}
+
+class CalculatorPage extends StatefulWidget {
+  @override
+  _CalculatorPageState createState() => _CalculatorPageState();
+}
+
+class _CalculatorPageState extends State<CalculatorPage> {
+
+  TextEditingController num1Controller = TextEditingController();
+  TextEditingController num2Controller = TextEditingController();
+  String result = "";
+
+  void add() {
+    double a = double.parse(num1Controller.text);
+    double b = double.parse(num2Controller.text);
+    setState(() => result = "Result: ${a + b}");
+  }
+
+  void subtract() {
+    double a = double.parse(num1Controller.text);
+    double b = double.parse(num2Controller.text);
+    setState(() => result = "Result: ${a - b}");
+  }
+
+  void multiply() {
+    double a = double.parse(num1Controller.text);
+    double b = double.parse(num2Controller.text);
+    setState(() => result = "Result: ${a * b}");
+  }
+
+  void divide() {
+    double a = double.parse(num1Controller.text);
+    double b = double.parse(num2Controller.text);
+    setState(() => result = b != 0 ? "Result: ${a / b}" : "Cannot divide by zero");
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Basic Calculator")),
+      body: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+
+            TextField(
+              controller: num1Controller,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: "Enter First Number",
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            SizedBox(height: 10),
+
+            TextField(
+              controller: num2Controller,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: "Enter Second Number",
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            SizedBox(height: 20),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+
+                ElevatedButton(
+                  onPressed: add,
+                  child: Text("+"),
+                ),
+
+                ElevatedButton(
+                  onPressed: subtract,
+                  child: Text("-"),
+                ),
+
+                ElevatedButton(
+                  onPressed: multiply,
+                  child: Text("×"),
+                ),
+
+                ElevatedButton(
+                  onPressed: divide,
+                  child: Text("÷"),
+                ),
+              ],
+            ),
+
+            SizedBox(height: 20),
+
+            Text(
+              result,
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,452 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+/* ---------------- MAIN APP ---------------- */
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: SignUpPage(),
+    );
+  }
+}
+
+/* ---------------- SIGN UP PAGE ---------------- */
+
+class SignUpPage extends StatefulWidget {
+  @override
+  _SignUpPageState createState() => _SignUpPageState();
+}
+
+class _SignUpPageState extends State<SignUpPage> {
+  TextEditingController usernameController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
+
+  // Password validation function
+  bool isValidPassword(String password) {
+    if (password.length < 8) return false;
+
+    bool hasUpper = false;
+    bool hasLower = false;
+    bool hasDigit = false;
+    bool hasSpecial = false;
+
+    for (int i = 0; i < password.length; i++) {
+      String ch = password[i];
+
+      if (RegExp(r'[A-Z]').hasMatch(ch))
+        hasUpper = true;
+      else if (RegExp(r'[a-z]').hasMatch(ch))
+        hasLower = true;
+      else if (RegExp(r'[0-9]').hasMatch(ch))
+        hasDigit = true;
+      else
+        hasSpecial = true;
+    }
+
+    return hasUpper && hasLower && hasDigit && hasSpecial;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Sign Up")),
+      body: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          children: [
+            TextField(
+              controller: usernameController,
+              decoration: InputDecoration(labelText: "Username"),
+            ),
+            TextField(
+              controller: passwordController,
+              obscureText: true,
+              decoration: InputDecoration(labelText: "Password"),
+            ),
+            SizedBox(height: 20),
+            ElevatedButton(
+              child: Text("SIGN UP"),
+              onPressed: () {
+                String username = usernameController.text;
+                String password = passwordController.text;
+
+                if (isValidPassword(password)) {
+                  // Bundle equivalent in Flutter
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => LoginPage(
+                        username: username,
+                        password: password,
+                      ),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Password does not meet requirements"),
+                    ),
+                  );
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/* ---------------- LOGIN PAGE ---------------- */
+
+class LoginPage extends StatefulWidget {
+  final String username;
+  final String password;
+
+  LoginPage({required this.username, required this.password});
+
+  @override
+  _LoginPageState createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  TextEditingController loginUserController = TextEditingController();
+  TextEditingController loginPassController = TextEditingController();
+
+  int attempts = 2;
+  bool isDisabled = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Login")),
+      body: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          children: [
+            TextField(
+              controller: loginUserController,
+              decoration: InputDecoration(labelText: "Username"),
+            ),
+            TextField(
+              controller: loginPassController,
+              obscureText: true,
+              decoration: InputDecoration(labelText: "Password"),
+            ),
+            SizedBox(height: 20),
+            ElevatedButton(
+              child: Text("SIGN IN"),
+              onPressed: isDisabled
+                  ? null
+                  : () {
+                if (loginUserController.text == widget.username &&
+                    loginPassController.text == widget.password) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => SuccessPage(),
+                    ),
+                  );
+                } else {
+                  attempts--;
+
+                  if (attempts == 0) {
+                    setState(() {
+                      isDisabled = true;
+                    });
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("Failed Login Attempts"),
+                      ),
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                            "Login Failed. Attempts left: $attempts"),
+                      ),
+                    );
+                  }
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/* ---------------- SUCCESS PAGE ---------------- */
+
+class SuccessPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Success")),
+      body: Center(
+        child: Text(
+          "Successful Login",
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
+  }
+}
+
+
+
+
+
+--------------5
+C:\Users\ASUS\StudioProjects\p5\build\app\outputs\flutter-apk\app-release.apk
+android/app/src/main/AndroidManifest.xml
+
+<uses-permission android:name="android.permission.CALL_PHONE"/>
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
+    <uses-permission android:name="android.permission.WRITE_CONTACTS"/>
+
+
+dependencies:
+  flutter:
+    sdk: flutter
+  url_launcher: ^6.2.5
+  flutter_contacts: ^1.1.9
+
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_contacts/flutter_contacts.dart';
+void main() {
+  runApp(MyApp());
+}
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: DialerPage(),
+    );
+  }
+}
+class DialerPage extends StatefulWidget {
+  @override
+  _DialerPageState createState() => _DialerPageState();
+}
+class _DialerPageState extends State<DialerPage> {
+  TextEditingController phoneController = TextEditingController();
+/* -------- CALL FUNCTION -------- */
+  void callNumber() async {
+    String number = phoneController.text;
+    if (number.isNotEmpty) {
+      final Uri callUri = Uri(scheme: 'tel', path: number);
+      await launchUrl(callUri);
+    }
+  }
+/* -------- SAVE FUNCTION -------- */
+  void saveContact() async {
+    if (await FlutterContacts.requestPermission()) {
+      final contact = Contact()
+        ..name.first = "Saved Number"
+        ..phones = [Phone(phoneController.text)];
+      await contact.insert();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Contact Saved Successfully")),
+      );
+    }
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Phone Dialer"),
+      ),
+      body: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextField(
+              controller: phoneController,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(
+                labelText: "Enter Phone Number",
+                border: OutlineInputBorder(),
+              ),
+            ),
+            SizedBox(height: 30),
+            Row(
+              mainAxisAlignment:MainAxisAlignment.spaceEvenly,
+              children: [
+              ElevatedButton(
+                onPressed: callNumber,
+                child: Text("CALL"),
+              ),
+              ElevatedButton(
+                onPressed: saveContact,
+                child: Text("SAVE"),
+              ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+-------------6
+name: p6
+description: "A new Flutter project."
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  audioplayers: ^5.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
+
+import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: AudioPlayerPage(),
+    );
+  }
+}
+
+class AudioPlayerPage extends StatefulWidget {
+  @override
+  _AudioPlayerPageState createState() => _AudioPlayerPageState();
+}
+
+class _AudioPlayerPageState extends State<AudioPlayerPage> {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  Duration _duration = Duration.zero;
+  Duration _position = Duration.zero;
+  bool isPlaying = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _audioPlayer.onDurationChanged.listen((d) {
+      setState(() {
+        _duration = d;
+      });
+    });
+
+    _audioPlayer.onPositionChanged.listen((p) {
+      setState(() {
+        _position = p;
+      });
+    });
+  }
+
+  void playAudio() async {
+    await _audioPlayer.play(AssetSource('audio.mp3'));
+    setState(() {
+      isPlaying = true;
+    });
+  }
+
+  void pauseAudio() async {
+    await _audioPlayer.pause();
+    setState(() {
+      isPlaying = false;
+    });
+  }
+
+  void forwardAudio() async {
+    final newPosition = _position + Duration(seconds: 10);
+    await _audioPlayer.seek(newPosition);
+  }
+
+  void backwardAudio() async {
+    final newPosition = _position - Duration(seconds: 10);
+    await _audioPlayer.seek(newPosition);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Basic Media Player")),
+      body: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+
+            Slider(
+              min: 0,
+              max: _duration.inSeconds.toDouble(),
+              value: _position.inSeconds.toDouble(),
+              onChanged: (value) async {
+                final position = Duration(seconds: value.toInt());
+                await _audioPlayer.seek(position);
+              },
+            ),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+
+                IconButton(
+                  icon: Icon(Icons.fast_rewind),
+                  iconSize: 40,
+                  onPressed: backwardAudio,
+                ),
+
+                IconButton(
+                  icon: Icon(
+                    isPlaying ? Icons.pause : Icons.play_arrow,
+                  ),
+                  iconSize: 50,
+                  onPressed: isPlaying ? pauseAudio : playAudio,
+                ),
+
+                IconButton(
+                  icon: Icon(Icons.fast_forward),
+                  iconSize: 40,
+                  onPressed: forwardAudio,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+-------
